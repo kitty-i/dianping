@@ -1,0 +1,30 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: dianping
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/dianping?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  redis:
+    host: 127.0.0.1
+    port: 6380
+    lettuce:
+      # 实测：改成 false 后每个命令都要从池里借还连接（一个请求 4 次 Redis 往返 = 4 次借还），
+      # TPS 反而从 199 掉到 126，回退为默认的共享连接
+      share-native-connection: true
+      pool:
+        max-active: 50
+        max-idle: 20
+        min-idle: 2
+        max-wait: 1000ms
+        time-between-eviction-runs: 10s
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+mybatis-plus:
+  type-aliases-package: com.dp.entity # 别名扫描包
+logging:
+  level:
+    com.dp: info
